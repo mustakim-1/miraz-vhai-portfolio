@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    
+    <!-- TODO: CHANGE THIS TO YOUR NAME -->
+    <title>Leo Cruz | Interactive Developer</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@800&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+    :root {
+        --bg: #0a0a0a;
+        --text: #e0e0e0;
+        --accent: #0077ff; /* Electric Blue */
+        --subtle: #555;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+        background-color: var(--bg);
+        color: var(--text);
+        font-family: 'Inter', sans-serif;
+        overflow-x: hidden;
+        cursor: none;
+    }
+
+    /* --- CUSTOM CURSOR --- */
+    #cursor {
+        position: fixed;
+        width: 30px;
+        height: 30px;
+        border: 1px solid var(--text);
+        border-radius: 50%;
+        pointer-events: none;
+        transform: translate(-50%, -50%);
+        transition: transform 0.2s ease-out, width 0.3s ease, height 0.3s ease, background-color 0.3s ease;
+        z-index: 9999;
+    }
+    #cursor.grow {
+        width: 60px;
+        height: 60px;
+        background-color: var(--accent);
+        border: none;
+    }
+
+    /* --- LAYOUT & TYPOGRAPHY --- */
+    .container {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 0 4rem;
+    }
+    
+    h1, h2, h3 {
+        font-family: 'Syne', sans-serif;
+        font-weight: 800;
+        text-transform: uppercase;
+        line-height: 0.9;
+    }
+
+    /* --- REVEAL ANIMATIONS --- */
+    .reveal-line > div {
+        overflow: hidden;
+    }
+    .reveal-line span {
+        display: block;
+        transform: translateY(110%);
+        transition: transform 1s cubic-bezier(0.2, 1, 0.3, 1);
+    }
+    .reveal-line.is-visible span {
+        transform: translateY(0);
+    }
+    .reveal-fade {
+        opacity: 0;
+        transition: opacity 1.2s ease;
+    }
+    .reveal-fade.is-visible {
+        opacity: 1;
+    }
+
+    /* --- HERO SECTION --- */
+    #hero {
+        height: 100vh;
+        display: flex;
+        align-items: center;
+    }
+    #hero h1 {
+        font-size: clamp(3rem, 12vw, 10rem);
+    }
+    #hero h1 span { transition-delay: 0.1s; }
+    #hero h1 .accent { color: var(--accent); transition-delay: 0.2s; }
+
+    /* --- ABOUT SECTION --- */
+    #about {
+        padding: 10rem 0;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 4rem;
+        align-items: flex-start;
+    }
+    .about-sticky-header {
+        position: sticky;
+        top: 4rem;
+    }
+    #about h2 {
+        font-size: clamp(3rem, 10vw, 8rem);
+    }
+    .about-content p {
+        font-size: 1.25rem;
+        line-height: 1.8;
+        max-width: 45ch;
+        margin-bottom: 2rem;
+        color: #aaa;
+    }
+
+    /* --- PROJECTS SECTION --- */
+    #projects { padding: 10rem 0; }
+    #projects h2 {
+        font-size: clamp(3rem, 10vw, 8rem);
+        text-align: center;
+        margin-bottom: 8rem;
+    }
+    .project {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 2rem;
+        align-items: center;
+        margin-bottom: 12rem;
+    }
+    .project:nth-child(odd) .project-image { order: 2; }
+    
+    .project-image {
+        overflow: hidden;
+        border-radius: 10px;
+    }
+    .project-image img {
+        width: 100%;
+        display: block;
+        transform: scale(1.15) translateY(var(--parallax-y, 0));
+        transition: transform 1.2s cubic-bezier(0.2, 1, 0.3, 1);
+    }
+    .project-image.is-visible img {
+        transform: scale(1) translateY(var(--parallax-y, 0));
+    }
+    .project-details { padding: 0 2rem; }
+    .project-details h3 {
+        font-size: 3rem;
+        margin-bottom: 1rem;
+    }
+    .project-details h3 .accent { color: var(--accent); }
+    .project-details p { color: #aaa; margin-bottom: 1.5rem; line-height: 1.6; }
+    .project-details a {
+        color: var(--text);
+        text-decoration: none;
+        font-weight: 600;
+        font-size: 1.2rem;
+    }
+
+    /* --- CONTACT SECTION --- */
+    #contact {
+        min-height: 80vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        padding: 10rem 0;
+    }
+    #contact h2 {
+        font-size: clamp(3rem, 12vw, 10rem);
+    }
+    #contact .email-link {
+        font-family: 'Syne', sans-serif;
+        font-size: clamp(1.5rem, 5vw, 4rem);
+        color: var(--accent);
+        text-decoration: none;
+        display: block;
+        margin-top: 2rem;
+        transition: transform 0.3s;
+    }
+    #contact .email-link:hover { transform: skew(-10deg); }
+    
+    /* --- FOOTER --- */
+    footer {
+        text-align: center;
+        padding: 2rem;
+        color: var(--subtle);
+    }
+
+    /* ============================ */
+    /* ====== RESPONSIVENESS ====== */
+    /* ============================ */
+
+  /* --- MOBILE STYLES --- */
+@media (max-width: 600px) {
+    .container { padding: 0 1.5rem; }
+
+    #hero h1 {
+        /* UPDATED: Reduced the middle value from 15vw to 13vw to make it smaller on mobile */
+        font-size: clamp(2.5rem, 13vw, 10rem);
+        word-break: break-word;
+    }
+    
+    #about, #projects, #contact { padding: 6rem 0; }
+    
+    #about {
+        /* This rule correctly stacks the about section */
+        grid-template-columns: 1fr;
+    }
+
+    #about h2 {
+        /* UPDATED: Reduced middle value from 12vw to 10vw */
+        font-size: clamp(2.5rem, 10vw, 3.5rem);
+    }
+    .about-content p {
+        max-width: 100%;
+    }
+    
+    #projects h2 {
+        margin-bottom: 3rem;
+        /* UPDATED: Added a specific smaller font size for mobile projects title */
+        font-size: clamp(2.5rem, 10vw, 3.5rem);
+    }
+    .project { margin-bottom: 5rem; }
+    .project-details { padding: 1.5rem 0 0; }
+    .project-details h3 { font-size: 2rem; }
+    .project-details p { font-size: 1rem; }
+    .project-details a { font-size: 1rem; }
+
+    #contact h2 {
+        /* UPDATED: Reduced the middle value from 15vw to 13vw to match the hero */
+        font-size: clamp(2.5rem, 13vw, 10rem);
+    }
+    #contact .email-link { font-size: clamp(1.2rem, 6vw, 4rem); }
+}
+</style>
+</head>
+<body>
+
+    <div id="cursor"></div>
+
+    <main>
+        <!-- ======================= -->
+        <!-- ====== HERO ====== -->
+        <!-- ======================= -->
+        <section id="hero" class="container">
+            <!-- TODO: Change your title -->
+            <h1 class="reveal-line">
+                <div><span>Building</span></div>
+                <div><span class="accent">Digital</span></div>
+                <div><span>Experiences</span></div>
+            </h1>
+        </section>
+
+        <!-- ======================= -->
+        <!-- ====== ABOUT ====== -->
+        <!-- ======================= -->
+        <section id="about" class="container">
+            <div class="about-sticky-header">
+                <h2 class="reveal-line">
+                    <div><span>About</span></div>
+                </h2>
+            </div>
+            <div class="about-content">
+                <!-- TODO: Write your bio -->
+                <p class="reveal-fade">I'm Leo Cruz, an interactive developer who combines code with creative vision. My work focuses on creating fluid, memorable user interfaces that are not just functional, but also delightful to use.</p>
+                <p class="reveal-fade">With a background in both design and engineering, I specialize in bringing ambitious ideas to life, focusing on performance, accessibility, and the subtle details that make a good product great.</p>
+            </div>
+        </section>
+
+        <!-- ======================= -->
+        <!-- ====== PROJECTS ====== -->
+        <!-- ======================= -->
+        <section id="projects" class="container">
+            <h2 class="reveal-line">
+                <div><span>Selected</span></div>
+                <div><span>Work</span></div>
+            </h2>
+
+            <!-- TODO: Add your projects. Duplicate the 'project' div for each one. -->
+            <div class="project">
+                <div class="project-image reveal-fade">
+                    <img src="https://images.unsplash.com/photo-1558655146-364adaf1fcc9?w=800" alt="Project 1">
+                </div>
+                <div class="project-details">
+                    <h3 class="reveal-line"><div><span>Project <span class="accent">One</span></span></div></h3>
+                    <p class="reveal-fade">A web-based design tool for creating generative patterns. Built with performance in mind using WebAssembly and a minimalist React UI.</p>
+                    <a href="#" class="reveal-fade">View Project &rarr;</a>
+                </div>
+            </div>
+
+            <div class="project">
+                <div class="project-image reveal-fade">
+                    <img src="https://images.unsplash.com/photo-1555949963-ff98c8708533?w=800" alt="Project 2">
+                </div>
+                <div class="project-details">
+                    <h3 class="reveal-line"><div><span>Project <span class="accent">Two</span></span></div></h3>
+                    <p class="reveal-fade">An immersive e-commerce experience for a luxury brand, featuring 3D product models, smooth page transitions, and a custom checkout flow.</p>
+                    <a href="#" class="reveal-fade">View Project &rarr;</a>
+                </div>
+            </div>
+
+        </section>
+        
+        <!-- ======================= -->
+        <!-- ====== CONTACT ====== -->
+        <!-- ======================= -->
+        <section id="contact" class="container">
+            <div>
+                <h2 class="reveal-line">
+                    <div><span>Let's Talk</span></div>
+                </h2>
+                <!-- TODO: Change your email -->
+                <a href="mailto:hello@example.com" class="email-link reveal-fade">hello@example.com</a>
+            </div>
+        </section>
+    </main>
+    
+    <footer>
+        <!-- TODO: Change your name -->
+        <p>&copy; 2024 Leo Cruz</p>
+    </footer>
+
+    <!-- Lenis library for smooth scrolling -->
+    <script src="https://cdn.jsdelivr.net/npm/@studio-freight/lenis@1.0.42/dist/lenis.min.js"></script>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+
+            // --- LENIS SMOOTH SCROLL ---
+            const lenis = new Lenis({
+                duration: 1.2,
+                easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+            });
+
+            function raf(time) {
+                lenis.raf(time);
+                requestAnimationFrame(raf);
+            }
+            requestAnimationFrame(raf);
+
+
+            // --- CUSTOM CURSOR LOGIC ---
+            const cursor = document.getElementById('cursor');
+            let mouseX = 0, mouseY = 0;
+            let cursorX = 0, cursorY = 0;
+            const speed = 0.1;
+            
+            // Only run the cursor animation if the device is not a touch device
+            if (!window.matchMedia("(pointer: coarse)").matches) {
+                document.addEventListener('mousemove', (e) => {
+                    mouseX = e.clientX;
+                    mouseY = e.clientY;
+                });
+                
+                function animateCursor() {
+                    const distX = mouseX - cursorX;
+                    const distY = mouseY - cursorY;
+                    cursorX += distX * speed;
+                    cursorY += distY * speed;
+                    cursor.style.transform = `translate(${cursorX - 15}px, ${cursorY - 15}px)`;
+                    requestAnimationFrame(animateCursor);
+                }
+                animateCursor();
+            }
+            
+            const interactiveElements = document.querySelectorAll('a, button');
+            interactiveElements.forEach(el => {
+                el.addEventListener('mouseenter', () => cursor.classList.add('grow'));
+                el.addEventListener('mouseleave', () => cursor.classList.remove('grow'));
+            });
+
+
+            // --- SCROLL REVEAL LOGIC ---
+            const revealObserver = new IntersectionObserver((entries, observer) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('is-visible');
+                    }
+                });
+            }, { threshold: 0.1 });
+
+            const elementsToReveal = document.querySelectorAll('.reveal-line, .reveal-fade, .project-image');
+            elementsToReveal.forEach(el => {
+                revealObserver.observe(el);
+            });
+
+
+            // --- PARALLAX FOR PROJECT IMAGES ---
+            const projectImages = document.querySelectorAll('.project-image img');
+            const parallaxSpeed = -0.1;
+
+            lenis.on('scroll', (e) => {
+                projectImages.forEach(img => {
+                    const rect = img.parentElement.getBoundingClientRect();
+                    if (rect.top < window.innerHeight && rect.bottom > 0) {
+                        const offset = (rect.top - window.innerHeight / 2) * parallaxSpeed;
+                        img.style.setProperty('--parallax-y', `${offset}px`);
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>
